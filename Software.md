@@ -7,7 +7,7 @@ The status of the chamber and the target parameters are stored in the ```Current
 
 The controller is always in a loop comparing the target parameters and listening for commands from the serial port.
 
-![Control flow](images/MainControler.svg "Arduino loop")
+![Control flow](images/MainControler.png "Arduino loop")
 
 
 ### Read environmen
