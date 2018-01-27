@@ -19,3 +19,4 @@ All the components are controlled from an Arduino Uno microcontroller. The syste
 * 1 [Comair-Rotron FAN 12VDC MUFFIN MC12A3](http://datasheetz.com/data/Fans/DC/CR042-datasheetz.html) to circulate the air out of the chamber when the humidity is high.
 * 1 [Grove -Temperature and Humidity Sensor Pro v1.3](http://wiki.seeed.cc/Grove-Temperature_and_Humidity_Sensor_Pro/) to measure the temperature and humidity in the chamber.
 * 1 [Grove - Light Sensor v1.1](http://wiki.seeed.cc/Grove-Light_Sensor/) to record the light intensity during the day.
+* 1 [A-520 ATX ACE 520W power supply](http://cpc.farnell.com/ace/psuace52012cm/psu-520w-atx-12cm-fan-grey-ace/dp/CS20912) to power the fans and peltier plate. 
