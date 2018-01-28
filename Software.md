@@ -129,4 +129,68 @@ void status_control_humidity(struct CurrentStatus * cs){
 ## Control Light
 **TODO:** This is going to be with a relay, similar to the humidity control.
 
-## Feedback Pi
+## External communication
+
+The Arduino microcontroller is used only to ensure that the conditions in the chamber are mantained. However, the settings of the growing condition and logs are controled from an external computer, in our prototype a Raspberry Pi. For that reason the controller is always listening to the ```Serial``` interface for commands.
+
+```c
+void recvWithEndMarker(struct CurrentStatus * cs) {
+  static byte ndx = 0;
+  char endMarker = '\n';
+  char rc;
+
+  while (Serial.available() > 0 && cs->new_data == false) {
+     rc = Serial.read();
+     if (rc != endMarker) {
+      cs->receivedChars[ndx] = rc;
+      ndx++;
+      if (ndx >= numChars) {
+        ndx = numChars - 1;
+      }
+     }else {
+      cs->receivedChars[ndx] = '\0'; // terminate the string
+      ndx = 0;
+      cs->new_data = true;
+    }
+  }
+}
+````
+
+Each line is considered a command. The format is: ```COMAND=VALUE```. The ```=``` character is used as token marker for commands with arguments.
+
+```c
+void parse_new_data(struct CurrentStatus * cs) {
+  if (cs->new_data == true) {
+    String messageFromPC;
+    char * strtokIndx; // this is used by strtok() as an index
+    strtokIndx = strtok(cs->receivedChars,"=");
+    messageFromPC = String(strtokIndx); // copy it to messageFromPC
+    Serial.print("CMD=");
+    Serial.print(messageFromPC);
+    Serial.println();
+    if(messageFromPC == "PRINT"){
+      status_print(cs);
+    }else if(messageFromPC == "MAX_TEMP"){
+      strtokIndx = strtok(NULL, ",");
+      cs->max_tmp = atof(strtokIndx);
+      status_print(cs);
+    }else if (messageFromPC == "MAX_HUM") {
+      strtokIndx = strtok(NULL, ",");
+      cs->max_humidity = atof(strtokIndx);
+      status_print(cs);
+    }
+    else{
+      Serial.print("ERROR=Unknown command ");
+      Serial.print(messageFromPC);
+      Serial.println();
+    }
+    cs->new_data = false;
+  }
+}
+```
+
+The commands that are currently implemented are:
+
+ * ```PRINT=``` Sends to the serial interface the status of the controller. The values are returned in a single line with fields separated by tab ```\t``` and the values come in the format ```key:value```, so the code reciving it doesn't require the positional information of the fields.
+* ```MAX_TEMP=XX.XX``` Sets the maximum temperature (in Centigrades).
+* ```MAX_HUM=XX.XX``` Sets the maximum humidity (in percentage). 
