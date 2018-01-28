@@ -47,3 +47,86 @@ void status_read_environment(struct CurrentStatus * cs){
 ### Ligth sensor
 
 **TODO:**  Document how to use the [Grove - Light Sensor v1.1](http://wiki.seeed.cc/Grove-Light_Sensor/)
+
+
+## Control temperature
+
+When the chamber is warmer than the expected temperature, the peltier element is used to extract heat from the chamber. To improve the efficiency, we use two standard computer fans. To avoid the unnecessary execution of code, we use the ```next_peltier_cool_status``` and ```peltier_cool_status``` variables to know if the current status of the system is the same as the expected.
+
+
+```c
+void status_control_temperature(struct CurrentStatus * cs){
+  cs->next_peltier_cool_status = cs->temperature > cs->max_tmp;
+  if(cs->peltier_cool_status != cs->next_peltier_cool_status){
+    if(cs->next_peltier_cool_status){
+      status_start_cool(cs);
+    }else{
+      status_stop_cool(cs);
+    }
+  }
+}
+```
+
+The speed of the fans are controlled by the PWM pin.
+```c
+void fan_set_speed(int pwm, int f_speed){
+  analogWrite(pwm,f_speed);
+}
+```
+
+The relays are controlled with a digital signal that turns them on or off.
+```c
+void relay_on(int port){
+  digitalWrite(port, HIGH);
+}
+
+void relay_off(int port){
+  digitalWrite(port, LOW);
+}
+
+```
+
+When starting or stopping the peltier element the fans attached to them are speed up to improve the heat transfer.
+
+
+```c
+void status_start_cool(struct CurrentStatus * cs){
+  relay_on(PIN_PELTIER);
+  fan_set_speed(PIN_FAN_INSIDE, 0);
+  fan_set_speed(PIN_FAN_OUTSIDE, 0);
+  cs->peltier_cool_status = true;
+
+}
+
+void status_stop_cool(struct CurrentStatus * cs){
+  relay_off(PIN_PELTIER);
+  fan_set_speed(PIN_FAN_INSIDE, 255);
+  fan_set_speed(PIN_FAN_OUTSIDE, 255);
+  cs->peltier_cool_status = true;
+}
+```
+
+## Control humidity
+
+The humidity control consists on a fan to circulate air out of the chamber. The logic is similar to the temperature control, but it only turns on and off the fan that circulates air in the chamber.
+
+```c
+void status_control_humidity(struct CurrentStatus * cs){
+  cs->next_humidity_fan_status = cs->humidity > cs->max_humidity;
+  if(cs->humidity_fan_status != cs->next_humidity_fan_status){
+    if(cs->next_humidity_fan_status){
+      relay_on(PIN_HUMIDITY_FAN);
+      cs->humidity_fan_status = true;
+    }else{
+      relay_off(PIN_HUMIDITY_FAN);
+      cs->humidity_fan_status = false;
+    }
+  }
+}
+```
+
+
+## Control Light
+**TODO:** This is going to be with a relay, similar to the humidity control.
+
+## Feedback Pi
