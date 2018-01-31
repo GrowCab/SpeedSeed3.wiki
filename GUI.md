@@ -8,5 +8,5 @@ The components read the temperature from the device's controller and can be conf
 
 The configuration is displayed along with the current value for each measurement and the value that was chosen for that particular time. Warnings will be displayed if there's a disparity between the expected and current value of any measurement.
 
-An example of how the components and interface look like are available at: https://github.com/PhenoTIPI/SpeedSeed3/blob/master/example.png
-
+An example of how the components and interface look like: 
+![](https://github.com/PhenoTIPI/SpeedSeed3/blob/master/Screen%20Shot%202018-01-31%20at%2016.11.51.png)
