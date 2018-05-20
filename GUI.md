@@ -1,6 +1,6 @@
 The Graphical interface will run on a Rapsberi Pi 3 with touch screen
 
-The grapfical interface is comprised of three main components. The temperature dial and control, the humidity dial and control and the water level dial and control.
+The graphical interface is comprised of three main components. The temperature dial and control, the humidity dial and control and the water level dial and control.
 
 All components are based on a single dial divided in as many parts as time periods are provided, giving absolute control over the measurements and controlled ambient variables.
 
