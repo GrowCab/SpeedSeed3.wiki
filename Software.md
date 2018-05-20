@@ -44,10 +44,6 @@ void status_read_environment(struct CurrentStatus * cs){
 }
 ```
 
-### Ligth sensor
-
-**TODO:**  Document how to use the [Grove - Light Sensor v1.1](http://wiki.seeed.cc/Grove-Light_Sensor/)
-
 
 ## Control temperature
 
@@ -56,8 +52,13 @@ When the chamber is warmer than the expected temperature, the peltier element is
 
 ```c
 void status_control_temperature(struct CurrentStatus * cs){
-  cs->next_peltier_cool_status = cs->temperature > cs->max_tmp;
-  if(cs->peltier_cool_status != cs->next_peltier_cool_status){
+  if(cs->peltier_cool_status && cs->temperature > cs->min_tmp){
+    cs->next_peltier_cool_status = true;
+  }else{
+    cs->next_peltier_cool_status = cs->temperature > cs->max_tmp;
+  }
+
+  if( !cs->started_up || cs->peltier_cool_status != cs->next_peltier_cool_status){
     if(cs->next_peltier_cool_status){
       status_start_cool(cs);
     }else{
@@ -90,20 +91,25 @@ When starting or stopping the peltier element the fans attached to them are spee
 
 
 ```c
+
 void status_start_cool(struct CurrentStatus * cs){
-  relay_on(PIN_PELTIER);
+  relay_on(PIN_PELTIER_1);
+  relay_on(PIN_PELTIER_2);
+  relay_on(PIN_PELTIER_3);
   fan_set_speed(PIN_FAN_INSIDE, 0);
   fan_set_speed(PIN_FAN_OUTSIDE, 0);
   cs->peltier_cool_status = true;
-
 }
 
 void status_stop_cool(struct CurrentStatus * cs){
-  relay_off(PIN_PELTIER);
+  relay_off(PIN_PELTIER_1);
+  relay_off(PIN_PELTIER_2);
+  relay_off(PIN_PELTIER_3);
   fan_set_speed(PIN_FAN_INSIDE, 255);
   fan_set_speed(PIN_FAN_OUTSIDE, 255);
-  cs->peltier_cool_status = true;
+  cs->peltier_cool_status = false;
 }
+
 ```
 
 ## Control humidity
@@ -127,7 +133,21 @@ void status_control_humidity(struct CurrentStatus * cs){
 
 
 ## Control Light
-**TODO:** This is going to be with a relay, similar to the humidity control.
+
+When the 
+
+```c
+
+void status_start_light(struct CurrentStatus * cs){
+  relay_on(PIN_LIGHT);
+  cs->light = true;
+}
+
+void status_stop_light(struct CurrentStatus * cs){
+  relay_off(PIN_LIGHT);
+  cs->light = false;
+}
+```
 
 ## External communication
 
