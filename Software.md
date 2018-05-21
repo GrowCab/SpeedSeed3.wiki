@@ -10,7 +10,23 @@ The controller is always in a loop comparing the target parameters and listening
 
 ## Read environment
 
-On each iteration of the ```loop()``` function the state of the chamber is read as described bellow.
+On each iteration of the ```loop()``` function the state of the chamber and any changes from the expeced statos, according to the preferences setup for the chamber.
+
+```c
+void loop() {
+  delay(100);
+  status_read_environment(&cs);
+  status_control_temperature(&cs);
+  status_control_light(&cs);
+  cs.started_up = true;
+  if (Serial.available() > 0) {
+    recvWithEndMarker(&cs);
+  }
+  if(cs.new_data){
+    parse_new_data(&cs);
+   }
+}
+```
 
 ### Temperature and humidity
 
@@ -134,9 +150,17 @@ void status_control_humidity(struct CurrentStatus * cs){
 
 ## Control Light
 
-When the 
+The light is controlled with a relay that turns on and off the lights according to the expected status. 
 
 ```c
+void status_control_light(struct CurrentStatus * cs){
+  if(!cs->started_up || cs->next_light != cs->light){
+    if(cs->next_light){
+      status_start_light(cs);
+    }else{
+      status_stop_light(cs);
+    }
+}
 
 void status_start_light(struct CurrentStatus * cs){
   relay_on(PIN_LIGHT);
@@ -185,25 +209,47 @@ void parse_new_data(struct CurrentStatus * cs) {
     char * strtokIndx; // this is used by strtok() as an index
     strtokIndx = strtok(cs->receivedChars,"=");
     messageFromPC = String(strtokIndx); // copy it to messageFromPC
-    Serial.print("CMD=");
+    Serial.print("{\"CMD\":\"");
     Serial.print(messageFromPC);
+    Serial.print("\"}");
     Serial.println();
+    Serial.flush();
+    int tmp_val;
     if(messageFromPC == "PRINT"){
+      print_sensor_error(cs);
       status_print(cs);
-    }else if(messageFromPC == "MAX_TEMP"){
+    }else if(messageFromPC == "max_tmp"){
       strtokIndx = strtok(NULL, ",");
       cs->max_tmp = atof(strtokIndx);
+      cs->min_tmp = cs->max_tmp -1;
+      cs->started_up = false;
       status_print(cs);
-    }else if (messageFromPC == "MAX_HUM") {
+    }else if(messageFromPC == "min_tmp"){
+      strtokIndx = strtok(NULL, ",");
+      //TODO: Add the code to the python module to control this
+      cs->min_tmp = atof(strtokIndx);
+      cs->started_up = false;
+      status_print(cs);
+    }else if (messageFromPC == "max_humidity") {
       strtokIndx = strtok(NULL, ",");
       cs->max_humidity = atof(strtokIndx);
+      cs->started_up = false;
+      status_print(cs);
+    }else if (messageFromPC == "light") {
+      strtokIndx = strtok(NULL, ",");
+      tmp_val = atoi(strtokIndx);
+      cs->next_light = tmp_val > 0;
+      cs->started_up = false;
       status_print(cs);
     }
     else{
-      Serial.print("ERROR=Unknown command ");
+      Serial.print("{\"ERROR\": \"Unknown command '");
       Serial.print(messageFromPC);
+      Serial.print("'\"}");
       Serial.println();
+      Serial.flush();
     }
+    status_clear_in_buffer();
     cs->new_data = false;
   }
 }
@@ -211,6 +257,8 @@ void parse_new_data(struct CurrentStatus * cs) {
 
 The commands that are currently implemented are:
 
- * ```PRINT=``` Sends to the serial interface the status of the controller. The values are returned in a single line with fields separated by tab ```\t``` and the values come in the format ```key:value```, so the code reciving it doesn't require the positional information of the fields.
-* ```MAX_TEMP=XX.XX``` Sets the maximum temperature (in Centigrades).
-* ```MAX_HUM=XX.XX``` Sets the maximum humidity (in percentage). 
+ * ```PRINT=``` Sends to the serial interface the status of the controller. The values are returned formatted as ```json```
+ * ```max_tmp=XX.XX``` Sets the maximum temperature (in Centigrades).
+ * ```min_tmp=XX.XX``` Sets the minimum temperature (in Centigrades).
+ * ```max_humidity=XX.XX``` Sets the maximum humidity (in percentage). 
+ * ```light=1|0``` Sets the lights as on or off.
