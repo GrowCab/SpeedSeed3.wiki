@@ -1,18 +1,16 @@
 # Instructions
 
-
-## Setting up the rbpi for kiosk mode
-
+## How to setup the rbpi for Kiosk mode
 
 ### Install nodejs
 
-curl -sL https://deb.nodesource.com/setup_10.x | sudo -E bash -
-sudo apt install -y nodejs
+`curl -sL https://deb.nodesource.com/setup_10.x | sudo -E bash -`
+
+`sudo apt install -y nodejs`
 
 ### Configure the autostart of the rbpi
 
-
-Edit the file ~/.config/lxsession/LXDE-pi/autostart
+Edit the file `~/.config/lxsession/LXDE-pi/autostart`
 
 ```
 @chromium-browser --kiosk http://localhost:3000
@@ -22,9 +20,11 @@ Edit the file ~/.config/lxsession/LXDE-pi/autostart
 ```
 
 Add to the file /etc/lightdm/lightdm.conf
+
 `xserver-command= X -s 0 -dpms`
 
 ### Download the code to control the arduino and run the gui
+
 `mkdir ~/workspace`
 
 `cd ~/workspace`
@@ -32,6 +32,7 @@ Add to the file /etc/lightdm/lightdm.conf
 `git clone https://github.com/phenotipi/speedseed3`
 
 ### Install nodejs dependencies
+
 `cd speedseed3/Software/backend`
 
 `npm install`
