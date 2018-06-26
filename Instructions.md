@@ -1,12 +1,16 @@
 # Instructions
 
+
 ## Setting up the rbpi for kiosk mode
 
-###Install nodejs
+
+### Install nodejs
+
 curl -sL https://deb.nodesource.com/setup_10.x | sudo -E bash -
 sudo apt install -y nodejs
 
 ### Configure the autostart of the rbpi
+
 
 Edit the file ~/.config/lxsession/LXDE-pi/autostart
 
@@ -22,16 +26,22 @@ Add to the file /etc/lightdm/lightdm.conf
 
 ### Download the code to control the arduino and run the gui
 `mkdir ~/workspace`
+
 `cd ~/workspace`
+
 `git clone https://github.com/phenotipi/speedseed3`
 
 ### Install nodejs dependencies
 `cd speedseed3/Software/backend`
+
 `npm install`
+
 `cd ../gui`
+
 `npm install`
 
 Create `/etc/systemd/system/ss3_backend.service` with the following content
+
 ```
 [Service]
 WorkingDirectory=/home/pi/workspace/speedseed3/Software/backend
@@ -49,6 +59,7 @@ WantedBy=multi-user.target
 ```
 
 Create the file `/etc/systemd/system/ss3_gui.service`
+
 ```
 [Service]
 WorkingDirectory=/home/pi/workspace/speedseed3/Software/gui
@@ -67,4 +78,5 @@ WantedBy=multi-user.target
 
 ### Install the service files in the system startup services
 `sudo systemctl enable  ss3_backend`
+
 `sudo systemctl enable  ss3_gui`
