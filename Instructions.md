@@ -1,6 +1,7 @@
 # Instructions
 
-## How to setup the rbpi for Kiosk mode
+
+## How to setup the rbpi for Kiosk mode
 
 ### Install nodejs
 
@@ -19,7 +20,7 @@ Edit the file `~/.config/lxsession/LXDE-pi/autostart`
 @xset -dpms
 ```
 
-Add to the file /etc/lightdm/lightdm.conf
+Add to the file `/etc/lightdm/lightdm.conf`
 
 `xserver-command= X -s 0 -dpms`
 
